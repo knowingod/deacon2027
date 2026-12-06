@@ -131,7 +131,7 @@ const SAMPLE = [
   { name: '이성훈', phone: '01000000002', code: 'p3x8tn', opened: '12월 7일 09:40', answer: '', answeredAt: ''},
   { name: '박정우', phone: '01000000003', code: 'w9d4hc', opened: '', answer: '', answeredAt: ''},
   { name: '최영진', phone: '01000000004', code: 'r2f6vj', opened: '12월 7일 21:05', answer: '사양', answeredAt: '12월 7일 21:11'}
-].map(r => ({ ...r, link: 'https://아이디.github.io/저장소이름/?c=' + r.code, msg: '[평택성결교회 당회]\n' + r.name + ' 집사님,\n2027년 안수집사 임직 후보 추천 안내를 드립니다.\n\n아래 링크에서 확인하시고\n12월 9일(수) 밤 12시까지 회신 부탁드립니다.\n\nhttps://아이디.github.io/저장소이름/?c=' + r.code }));
+].map(r => ({ ...r, link: 'https://아이디.github.io/저장소이름/?c=' + r.code, msg: '[평택성결교회 당회]\n' + r.name + ' 집사님,\n2027년 안수집사 임직 후보 추천 안내를 드립니다.\n\n아래 링크에서 확인하시고\n12월 8일(화) 저녁 6시까지 회신 부탁드립니다.\n\nhttps://아이디.github.io/저장소이름/?c=' + r.code }));
 
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
 function state(t){ $('state').textContent = t; $('state').hidden = !t; }

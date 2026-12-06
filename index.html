@@ -8,16 +8,16 @@
 <meta name="description" content="평택성결교회 당회에서 드리는 2027년 안수집사 임직 후보 추천 안내입니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027 안수집사 임직 후보 추천">
-<meta property="og:description" content="평택성결교회 당회 · 12월 9일(수) 밤 12시까지 회신 부탁드립니다">
+<meta property="og:description" content="평택성결교회 당회 · 12월 8일(화) 저녁 6시까지 회신 부탁드립니다">
 <meta name="theme-color" content="#F7F6F2">
 <script>
 /* ===== 여기만 바꾸시면 됩니다 ===== */
 window.CONFIG = {
   API_URL: "",                                 // Apps Script 웹 앱 주소 (비워두면 미리보기 모드)
-  DEADLINE: "2026-12-10T00:00:00+09:00",      // 회신 마감 (12월 9일 밤 12시)
-  DEADLINE_TEXT: "12월 9일(수) 밤 12시까지",
-  DEADLINE_DATE: "12.09",
-  DEADLINE_DAY: "수요일 밤 12시까지",
+  DEADLINE: "2026-12-08T18:00:00+09:00",      // 회신 마감 (12월 8일 저녁 6시)
+  DEADLINE_TEXT: "12월 8일(화) 저녁 6시까지",
+  DEADLINE_DATE: "12.08",
+  DEADLINE_DAY: "화요일 저녁 6시까지",
   DEMO_NAME: "김민호",                         // 미리보기 모드에서 보일 이름
   CONTACT: ""                                  // 문의처(선택) 예: "담당 교역자 ○○○ 목사 010-0000-0000"
 };
@@ -228,7 +228,7 @@ const C = window.CONFIG || {};
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get('c') || '').trim();
 const demo = !C.API_URL;
-const deadline = new Date(C.DEADLINE || '2026-12-10T00:00:00+09:00');
+const deadline = new Date(C.DEADLINE || '2026-12-08T18:00:00+09:00');
 let person = null, choice = '', sending = false;
 
 const DONE = {
