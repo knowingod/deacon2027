@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>임직 후보 회신 현황</title>
+<script>
+/* ===== 여기만 바꾸시면 됩니다 (index.html 과 같은 주소) ===== */
+window.CONFIG = {
+  API_URL: ""   // Apps Script 웹 앱 주소 (비워두면 예시 화면)
+};
+/* ========================================================== */
+</script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@200;300;400&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+/* VOICE: 담당 교역자가 휴대폰으로 보는 차분한 업무 화면
+   IDEA: 당회 출석부 — 이름마다 열람·응답 도장이 찍히는 명부
+   PICTURE: 맨 위 응답 현황 막대와 숫자, 아래로 후보 명부
+   COLOUR and TYPE: 안내 페이지와 같은 상아·남색·금색 / Noto Serif KR 제목 + Noto Sans KR 본문
+   LAYOUT: 폭 640px 한 줄, 카드마다 문자 보내기 버튼 */
+:root{color-scheme:light;--bg:#F7F6F2;--card:#FFFFFF;--navy:#1A1A1A;--gold:#1A1A1A;--goldl:#9A9893;--ink:#1A1A1A;--muted:#6F6D68;--line:#DEDBD3;--ok:#1F6B4A;--okb:#E2F1E8;--no:#8A3B2E;--nob:#F6E3DE;--wait:#7A6A3A;--waitb:#F4EBD3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{font:300 26px/1.3 Hahmlet,"Noto Serif CJK KR",serif;color:var(--navy);margin:6px 0 2px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--goldl);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top small{color:var(--muted)}
+.btn{min-height:44px;padding:0 16px;border-radius:3px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#F7F6F2;font-weight:700}
+.demo{background:var(--navy);color:#F7F6F2;border-radius:3px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+</style>
+<div class="top">
+  <div><small>평택성결교회 당회 · 2027 안수집사</small><h1>임직 후보 회신 현황</h1><small id="upd"></small></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="out" type="button" hidden>나가기</button><button class="btn pri" id="ref" type="button" hidden>새로고침</button></div>
+</div>
+<div class="demo" id="demo" hidden>예시 화면입니다 · 아래 명단은 보기용 예시이며, 서버 주소를 넣으면 실제 명단이 나옵니다</div>
+
+<style>
+.login{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 18px}
+.login label{display:block;font-weight:700;color:var(--navy);margin-bottom:8px}
+.login .r{display:flex;gap:8px}
+.login input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:3px;padding:0 12px;font-size:16px;background:#fff}
+.login p{margin:10px 0 0;color:var(--muted);font-size:13.5px}
+.login .e{color:var(--no)}
+</style>
+<form class="login" id="login" hidden>
+  <label for="key">관리자 비밀번호</label>
+  <div class="r"><input id="key" type="password" autocomplete="current-password" placeholder="[설정] 시트의 관리자 비밀번호"><button class="btn pri" type="submit">들어가기</button></div>
+  <p id="lerr" class="e" role="alert"></p>
+  <p>구글 시트 [설정] 탭에 적힌 비밀번호입니다. 이 기기에만 기억됩니다.</p>
+</form>
+
+<style>
+.sum{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:12px}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEE6D4;margin:4px 0 14px}
+.bar i{display:block;height:100%}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.tiles div{padding:6px 2px}
+.tiles b{display:block;font:200 34px/1.1 Hahmlet,"Noto Serif CJK KR",serif}
+.tiles span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--navy);color:#F7F6F2;border-color:var(--navy)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:3px;padding:0 12px;font-size:16px;background:#fff}
+</style>
+<div id="main" hidden>
+  <div class="sum">
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="보기"></div>
+  <div class="tools"><input id="q" type="search" placeholder="이름 찾기"><button class="btn" id="copyAll" type="button">명단 복사(엑셀용)</button></div>
+
+<style>
+.list{display:grid;gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 14px 12px}
+.it .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.it .n{font:400 19px/1.3 Hahmlet,"Noto Serif CJK KR",serif;color:var(--navy)}
+.it .p{color:var(--muted);font-size:14px;white-space:nowrap}
+.bd{margin-left:auto;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.bd.ok{background:var(--okb);color:var(--ok)}.bd.no{background:var(--nob);color:var(--no)}.bd.wait{background:var(--waitb);color:var(--wait)}.bd.none{background:#EEE9DE;color:#6b6b6b}
+.it .m{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-radius:3px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);font-size:14px;cursor:pointer}
+.acts .sms{background:var(--navy);border-color:var(--navy);color:#F7F6F2;font-weight:700}
+.sent{font-size:12.5px;color:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;background:var(--card);border:1px dashed var(--line);border-radius:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#F7F6F2;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+  <div class="list" id="list"></div>
+</div>
+<p id="state" class="empty" hidden></p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const C = window.CONFIG || {};
+const $ = id => document.getElementById(id);
+const demo = !C.API_URL;
+const KEY = 'deacon2027.key', SENT = 'deacon2027.sent';
+const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+let rows = [], filter = 'all';
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch (e) {} }
+};
+let sent = store.get(SENT, {});
+
+const SAMPLE = [
+  { name: '김민호', phone: '01000000001', code: 'k7m2qa', opened: '12월 7일 08:12', answer: '수락', answeredAt: '12월 7일 08:20', },
+  { name: '이성훈', phone: '01000000002', code: 'p3x8tn', opened: '12월 7일 09:40', answer: '', answeredAt: ''},
+  { name: '박정우', phone: '01000000003', code: 'w9d4hc', opened: '', answer: '', answeredAt: ''},
+  { name: '최영진', phone: '01000000004', code: 'r2f6vj', opened: '12월 7일 21:05', answer: '사양', answeredAt: '12월 7일 21:11'}
+].map(r => ({ ...r, link: 'https://아이디.github.io/저장소이름/?c=' + r.code, msg: '[평택성결교회 당회]\n' + r.name + ' 집사님,\n2027년 안수집사 임직 후보 추천 안내를 드립니다.\n\n아래 링크에서 확인하시고\n12월 9일(수) 밤 12시까지 회신 부탁드립니다.\n\nhttps://아이디.github.io/저장소이름/?c=' + r.code }));
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+function state(t){ $('state').textContent = t; $('state').hidden = !t; }
+function status(r){ return r.answer === '수락' ? 'ok' : r.answer === '사양' ? 'no' : r.opened ? 'wait' : 'none'; }
+const BADGE = { ok: '수락', no: '사양', wait: '열람 · 미응답', none: '미열람' };
+function fmtPhone(p){ return p.length === 11 ? p.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : p.length === 10 ? p.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : p; }
+function smsHref(r){ return 'sms:' + r.phone + (isApple ? '&' : '?') + 'body=' + encodeURIComponent(r.msg); }
+
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); return ok;
+  }
+}
+
+function render(){
+  const n = { all: rows.length, ok: 0, no: 0, wait: 0, none: 0 };
+  rows.forEach(r => n[status(r)]++);
+  const pend = n.wait + n.none;
+  const seg = [['ok', '#2E8B5E'], ['no', '#B5563F'], ['wait', '#D1B26A'], ['none', '#D8D0BE']];
+  $('bar').innerHTML = n.all ? seg.map(([k, c]) => n[k] ? '<i style="width:' + (n[k] / n.all * 100) + '%;background:' + c + '"></i>' : '').join('') : '';
+  const tile = (v, l, c) => '<div><b style="color:' + c + '">' + v + '</b><span>' + l + '</span></div>';
+  $('tiles').innerHTML = tile(n.ok, '수락', 'var(--ok)') + tile(n.no, '사양', 'var(--no)') + tile(pend, '미응답', 'var(--wait)') + tile(n.all, '전체', 'var(--navy)');
+  const F = [['all', '전체 ' + n.all], ['pend', '미응답 ' + pend], ['ok', '수락 ' + n.ok], ['no', '사양 ' + n.no], ['none', '미열람 ' + n.none]];
+  $('chips').innerHTML = F.map(([k, l]) => '<button type="button" class="chip" data-f="' + k + '" aria-pressed="' + (filter === k) + '">' + l + '</button>').join('');
+
+  const q = $('q').value.trim();
+  const list = rows.filter(r => {
+    const s = status(r);
+    if (filter === 'pend' && !(s === 'wait' || s === 'none')) return false;
+    if (filter !== 'all' && filter !== 'pend' && s !== filter) return false;
+    return !q || r.name.includes(q);
+  });
+  const box = $('list'); box.textContent = '';
+  if (!list.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = rows.length ? '해당하는 분이 없습니다.' : '[후보] 시트에 이름과 연락처를 입력한 뒤 새로고침을 눌러 주세요.'; box.appendChild(p); return; }
+  list.forEach(r => {
+    const s = status(r);
+    const el = document.createElement('article'); el.className = 'it';
+    el.innerHTML = '<div class="h"><span class="n"></span><span class="p"></span><span class="bd ' + s + '"></span></div><p class="m"></p><div class="acts"><a class="sms">문자 보내기</a><button type="button" class="cp">문구 복사</button><a class="lk" target="_blank" rel="noopener">페이지 보기</a><span class="sent" hidden></span></div>';
+    el.querySelector('.n').textContent = r.name;
+    el.querySelector('.p').textContent = fmtPhone(r.phone);
+    el.querySelector('.bd').textContent = BADGE[s];
+    el.querySelector('.m').textContent = [r.opened && '열람 ' + r.opened, r.answeredAt && '응답 ' + r.answeredAt].filter(Boolean).join(' · ') || '아직 열어 보지 않으셨습니다';
+    const a = el.querySelector('.sms');
+    const linkOk = r.link.startsWith('https://') && !r.link.includes('아이디.github.io');
+    if (r.phone && linkOk) a.href = smsHref(r); else { a.removeAttribute('href'); a.style.opacity = '.4'; a.title = r.phone ? '사이트 주소를 먼저 설정하세요' : '연락처가 없습니다'; }
+    a.addEventListener('click', () => { if (!a.href) return; sent[r.code] = Date.now(); store.set(SENT, sent); mark(); });
+    el.querySelector('.cp').addEventListener('click', async () => { toast(await copy(r.msg) ? r.name + ' 집사님 문구를 복사했습니다' : '복사하지 못했습니다'); });
+    const lk = el.querySelector('.lk');
+    if (linkOk) lk.href = r.link; else lk.hidden = true;
+    const sp = el.querySelector('.sent');
+    function mark(){ if (sent[r.code]) { const d = new Date(sent[r.code]); sp.textContent = '✓ 문자 앱 열음 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); sp.hidden = false; } }
+    mark();
+    box.appendChild(el);
+  });
+}
+
+async function load(){
+  if (demo) { $('demo').hidden = false; rows = SAMPLE.map(r => ({ ...r, link: r.link.replace('아이디.github.io/저장소이름', 'example.github.io/deacon'), msg: r.msg.replace('아이디.github.io/저장소이름', 'example.github.io/deacon') })); $('upd').textContent = '예시'; showMain(); return; }
+  const key = store.get(KEY, '');
+  if (!key) { showLogin(); return; }
+  state('불러오는 중입니다…'); $('main').hidden = true;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
+    const r = await fetch(C.API_URL + (C.API_URL.includes('?') ? '&' : '?') + 'action=list&key=' + encodeURIComponent(key) + '&t=' + Date.now(), { signal: ctl.signal });
+    clearTimeout(t);
+    const res = await r.json();
+    if (!res.ok) { if (res.error === 'key') { store.del(KEY); showLogin('비밀번호가 맞지 않습니다.'); } else state('불러오지 못했습니다: ' + res.error); return; }
+    rows = res.rows; $('upd').textContent = res.updated + ' 기준'; showMain();
+  } catch (e) { state('연결이 원활하지 않습니다. 새로고침을 눌러 다시 시도해 주세요.'); $('ref').hidden = false; }
+}
+function showLogin(err){ state(''); $('main').hidden = true; $('login').hidden = false; $('ref').hidden = $('out').hidden = true; $('lerr').textContent = err || ''; $('key').focus(); }
+function showMain(){ state(''); $('login').hidden = true; $('main').hidden = false; $('ref').hidden = false; $('out').hidden = demo; render(); }
+
+$('login').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (!k) return; store.set(KEY, k); $('login').hidden = true; load(); });
+$('ref').addEventListener('click', load);
+$('out').addEventListener('click', () => { store.del(KEY); rows = []; showLogin(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; render(); });
+$('q').addEventListener('input', render);
+$('copyAll').addEventListener('click', async () => {
+  const tsv = ['이름\t연락처\t개인 링크\t응답'].concat(rows.map(r => [r.name, fmtPhone(r.phone), r.link, r.answer || (r.opened ? '열람' : '미열람')].join('\t'))).join('\n');
+  toast(await copy(tsv) ? '명단을 복사했습니다 (엑셀·시트에 붙여넣기)' : '복사하지 못했습니다');
+});
+load();
+}
+</script>
+</body>
+</html>
