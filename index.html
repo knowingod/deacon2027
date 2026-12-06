@@ -265,7 +265,7 @@ if (C.CONTACT) { $('contact').textContent = '문의 · ' + C.CONTACT; $('contact
 async function api(post){
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
   try {
-    const url = post ? C.API_URL : C.API_URL + (C.API_URL.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(code) + '&t=' + Date.now();
+    const url = post ? C.API_URL : C.API_URL + (C.API_URL.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(code) + '&t=' + Date.now();
     const r = await fetch(url, post ? { method: 'POST', body: JSON.stringify(post), signal: ctl.signal } : { signal: ctl.signal });
     return await r.json();
   } finally { clearTimeout(t); }
