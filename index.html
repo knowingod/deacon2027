@@ -31,8 +31,8 @@ document.documentElement.classList.add('js');
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
 /* VOICE: 조용하고 단정한 한 장의 편지 — 꾸밈보다 글자와 여백
-   IDEA: 종이 위에 인쇄한 모던 청첩장 — 가는 세로선, 겹쳐 쌓은 숫자, 크게 놓인 이름
-   PICTURE: 첫 화면 = 받는 분의 이름을 크게 놓은 타이포그래피 표지, 오른쪽 세로선과 20/27
+   IDEA: 종이 위에 인쇄한 모던 청첩장 — 가는 세로선, 크게 놓인 이름
+   PICTURE: 첫 화면 = 받는 분의 이름을 크게 놓은 타이포그래피 표지, 오른쪽 세로선
    COLOUR and TYPE: 따뜻한 흰 종이, 먹색 한 가지 / 함렛(제목·숫자) + 프리텐다드(본문) + 손글씨 한 줄
    LAYOUT: 폭 480px 왼쪽 정렬, 섹션마다 제목 옆으로 가는 선이 이어짐 */
 :root{color-scheme:light;--paper:#F7F6F2;--ink:#1A1A1A;--sub:#6F6D68;--hair:#D8D5CD;--soft:#EFEDE7}
@@ -59,8 +59,6 @@ button{font:inherit;color:inherit}
 .vl{position:absolute;top:30px;bottom:30px;right:24px;width:1px;background:var(--ink);transform-origin:top;animation:draw 1.6s cubic-bezier(.6,0,.2,1) .15s both}
 @keyframes draw{from{transform:scaleY(0)}}
 .org{margin:0;font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--sub)}
-.yr{align-self:flex-end;margin:clamp(28px,8vh,90px) -10px 0 0;text-align:center;font:200 46px/1 Hahmlet,"Noto Serif CJK KR",serif;letter-spacing:.02em}
-.yr i{display:block;height:1px;background:var(--ink);margin:11px -8px 13px}
 .main{margin-top:auto;margin-right:-30px;padding-top:40px}
 .kick{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-size:14px;font-weight:500;letter-spacing:.02em}
 .kick::before{content:"";width:26px;height:1px;background:var(--ink)}
@@ -82,7 +80,6 @@ button{font:inherit;color:inherit}
 <section class="cover" aria-label="표지">
   <span class="vl" aria-hidden="true"></span>
   <p class="org">평택성결교회 당회</p>
-  <p class="yr serif" aria-label="2027년"><span>20</span><i></i><span>27</span></p>
   <div class="main">
     <p class="kick">안수집사 임직 후보 추천</p>
     <h1 id="h1"><span id="nm"><span class="wait"></span></span><span class="to">집사님께</span></h1>
