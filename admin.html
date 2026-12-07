@@ -196,11 +196,19 @@ async function load(){
   if (!key) { showLogin(); return; }
   state('불러오는 중입니다…'); $('main').hidden = true;
   try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
-    const r = await fetch(C.API_URL + (C.API_URL.includes('?') ? '&' : '?') + 'action=list&key=' + encodeURIComponent(key) + '&t=' + Date.now(), { signal: ctl.signal });
-    clearTimeout(t);
-    const res = await r.json();
-    if (!res.ok) { if (res.error === 'key') { store.del(KEY); showLogin('비밀번호가 맞지 않습니다.'); } else state('불러오지 못했습니다: ' + res.error); return; }
+    let res = null;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
+        const r = await fetch(C.API_URL + (C.API_URL.includes('?') ? '&' : '?') + 'action=list&key=' + encodeURIComponent(key) + '&t=' + Date.now(), { signal: ctl.signal });
+        clearTimeout(t);
+        res = await r.json();
+        if (res.ok || res.error === 'key') break;
+      } catch (x) { res = null; }
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+    if (!res) throw new Error('network');
+    if (!res.ok) { if (res.error === 'key') { store.del(KEY); showLogin('비밀번호가 맞지 않습니다.'); } else { state('잠시 서버가 바쁩니다. 새로고침을 눌러 다시 시도해 주세요.'); $('ref').hidden = false; } return; }
     rows = res.rows; $('upd').textContent = res.updated + ' 기준'; showMain();
   } catch (e) { state('연결이 원활하지 않습니다. 새로고침을 눌러 다시 시도해 주세요.'); $('ref').hidden = false; }
 }
