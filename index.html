@@ -19,7 +19,8 @@ window.CONFIG = {
   DEADLINE_DATE: "12.08",
   DEADLINE_DAY: "화요일 저녁 6시까지",
   DEMO_NAME: "김민호",                         // 미리보기 모드에서 보일 이름
-  CONTACT: ""                                  // 문의처(선택) 예: "담당 교역자 ○○○ 목사 010-0000-0000"
+  CONTACT: "김규항 목사",                       // 문의처 이름
+  CONTACT_TEL: "010-6713-2426"                 // 문의처 전화번호
 };
 /* ================================== */
 document.documentElement.classList.add('js');
@@ -144,6 +145,25 @@ button{font:inherit;color:inherit}
 </section>
 
 <style>
+.must{font-size:16.5px}
+.must b{font-weight:700;background:linear-gradient(transparent 60%,rgba(26,26,26,.12) 60%)}
+.edu{margin:26px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
+.edu div{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;padding:16px 0;border-top:1px solid var(--hair)}
+.edu div:first-child{border-top:0}
+.edu dt{font-size:13.5px;color:var(--sub)}
+.edu dd{margin:0;font:400 19px/1.5 Hahmlet,"Noto Serif CJK KR",serif}
+.edu dd small{display:block;font:400 14px/1.6 "Pretendard Variable",Pretendard,sans-serif;color:var(--sub);margin-top:2px}
+</style>
+<section class="sec" aria-labelledby="t5">
+  <h2 class="rv" id="t5">임직자 교육</h2>
+  <p class="must rv">수락하신 분은 임직자 교육에<br><b>반드시 참석</b>하셔야 합니다.<br>회신 전에 일정을 먼저 확인해 주세요.</p>
+  <dl class="edu rv">
+    <div><dt>일시</dt><dd>2027년 1월 16일(토)<small>오전부터 오후까지 · 세부 시간은 추후 안내</small></dd></div>
+    <div><dt>장소</dt><dd>평택성결교회</dd></div>
+  </dl>
+</section>
+
+<style>
 .dl{display:flex;align-items:flex-end;gap:16px;margin:0 0 10px}
 .dl .d{font:200 clamp(64px,19vw,84px)/.9 Hahmlet,"Noto Serif CJK KR",serif;letter-spacing:-.03em}
 .dl .w{font-size:15px;font-weight:500;line-height:1.5;padding-bottom:4px}
@@ -174,7 +194,7 @@ button{font:inherit;color:inherit}
 
   <form id="vForm" class="rv" hidden novalidate>
     <div class="opts" role="radiogroup" aria-label="회신 선택">
-      <button type="button" class="opt" role="radio" aria-checked="false" data-v="수락"><span class="dot"></span><span><strong>수락합니다</strong><small>기도하며 임직 후보 추천을 받겠습니다.</small></span></button>
+      <button type="button" class="opt" role="radio" aria-checked="false" data-v="수락"><span class="dot"></span><span><strong>수락합니다</strong><small>기도하며 임직 후보 추천을 받고,<br>1월 16일(토) 임직자 교육에 참석하겠습니다.</small></span></button>
       <button type="button" class="opt" role="radio" aria-checked="false" data-v="사양"><span class="dot"></span><span><strong>사양합니다</strong><small>추천에 감사드리며, 이번에는 사양하겠습니다.</small></span></button>
     </div>
     <button class="go" id="go" type="submit" disabled>회신 보내기</button>
@@ -197,7 +217,8 @@ button{font:inherit;color:inherit}
 .from{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:16px;border-top:1px solid var(--ink)}
 .from span:first-child{font-size:13px;color:var(--sub)}
 .from b{font:400 20px/1.3 Hahmlet,"Noto Serif CJK KR",serif}
-.contact{font-size:13px;color:var(--sub);margin-top:18px!important}
+.contact{font-size:14px;color:var(--ink);margin-top:18px!important}
+.contact a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 </style>
 <section class="sec end">
   <p class="quote rv">“집사의 직분을 잘한 자들은<br>아름다운 지위와 믿음에<br>큰 담력을 얻느니라”<cite>디모데전서 3:13</cite></p>
@@ -213,6 +234,7 @@ button{font:inherit;color:inherit}
 .box{width:min(360px,100%);background:var(--paper);padding:28px 22px 20px;border-top:2px solid var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.25)}
 .box p{margin:0 0 22px;font-size:16.5px;line-height:1.8}
 .box b{font-weight:600}
+.box small{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:14px;line-height:1.6;color:var(--sub)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row button{min-height:50px;border-radius:2px;cursor:pointer;font-size:15px}
 .no{background:transparent;border:1px solid var(--hair)}
@@ -232,7 +254,7 @@ const deadline = new Date(C.DEADLINE || '2026-12-08T18:00:00+09:00');
 let person = null, choice = '', sending = false;
 
 const DONE = {
-  '수락': ['귀한 결단에 감사드립니다', '회신이 당회에 전달되었습니다.\n집사님의 걸음 위에\n주님의 은혜가 함께하시기를 기도합니다.'],
+  '수락': ['귀한 결단에 감사드립니다', '회신이 당회에 전달되었습니다.\n1월 16일(토) 임직자 교육에서 뵙겠습니다.\n집사님의 걸음 위에\n주님의 은혜가 함께하시기를 기도합니다.'],
   '사양': ['회신해 주셔서 감사합니다', '보내 주신 마음을 귀하게 받겠습니다.\n집사님의 가정과 섬김 위에\n주님의 평강이 함께하시기를 기도합니다.']
 };
 
@@ -256,7 +278,11 @@ function tick(){
   $('left').textContent = '마감까지 ' + (d ? d + '일 ' : '') + (d || h ? h + '시간 ' : '') + mm + '분 남았습니다.';
 }
 tick(); setInterval(tick, 30000);
-if (C.CONTACT) { $('contact').textContent = '문의 · ' + C.CONTACT; $('contact').hidden = false; }
+if (C.CONTACT) {
+  const ct = $('contact'); ct.textContent = '문의  ' + C.CONTACT;
+  if (C.CONTACT_TEL) { const a = document.createElement('a'); a.href = 'tel:' + C.CONTACT_TEL.replace(/[^0-9+]/g, ''); a.textContent = C.CONTACT_TEL; ct.append(' (', a, ')'); }
+  ct.hidden = false;
+}
 
 /* 서버 통신 */
 async function api(post){
@@ -313,6 +339,7 @@ $('vForm').addEventListener('submit', e => {
   const t = $('mTxt'); t.textContent = '';
   const b = document.createElement('b'); b.textContent = '‘' + choice + '합니다’';
   t.append((person && person.name ? person.name + ' ' : '') + '집사님,', document.createElement('br'), b, '로 회신하시겠습니까?');
+  if (choice === '수락') { const n = document.createElement('small'); n.textContent = '수락하시면 1월 16일(토) 임직자 교육에 반드시 참석하셔야 합니다.'; t.append(n); }
   $('modal').hidden = false; $('mYes').focus();
 });
 $('mNo').addEventListener('click', () => { $('modal').hidden = true; });
